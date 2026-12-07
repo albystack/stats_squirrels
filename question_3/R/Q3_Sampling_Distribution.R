@@ -199,7 +199,7 @@ plot_q3 <- function() {
 
     # Sample size heading
     mtext(
-      paste("Sample Size =", n),
+      paste0("(", letters[j], ") Sample Size = ", n),
       side = 3,
       line = 4.8,
       cex = 1.4,
@@ -268,7 +268,7 @@ dir.create("question_3/figures", recursive = TRUE, showWarnings = FALSE)
 pdf(
   "question_3/figures/q3_sampling_distributions.pdf",
   width = 12,
-  height = 5,
+  height = 6,
   useDingbats = FALSE
 )
 
