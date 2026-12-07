@@ -131,7 +131,7 @@ plot_q3 <- function() {
     matrix(c(1, 1, 1,
              2, 3, 4,
              5, 5, 5), nrow = 3, byrow = TRUE),
-    heights = c(0.6, 5, 1.4)
+    heights = c(0.6, 5, 1.6)
   )
 
   # Shared title above the histograms
@@ -140,18 +140,18 @@ plot_q3 <- function() {
   plot.window(xlim = c(0, 1), ylim = c(0, 1))
 
   text(
-    0.5, 0.7,
+    0.5, 0.5,
     paste0("Normal null model | N = ", format(N, big.mark = ","), " repetitions"),
-    cex = 1.4,
+    cex = 2.2,
     font = 2
   )
 
   # Settings for the three histograms
   par(
-    mar = c(4.3, 4.2, 5.2, 0.8),
+    mar = c(4.3, 4.2, 6.6, 0.8),
     mgp = c(2.3, 0.7, 0),
-    cex.axis = 0.95,
-    cex.lab = 1.15,
+    cex.axis = 1.2,
+    cex.lab = 1.6,
     font.lab = 2
   )
 
@@ -201,8 +201,8 @@ plot_q3 <- function() {
     mtext(
       paste("Sample Size =", n),
       side = 3,
-      line = 3.5,
-      cex = 1,
+      line = 4.8,
+      cex = 1.4,
       font = 2
     )
 
@@ -210,16 +210,16 @@ plot_q3 <- function() {
     mtext(
       paste0("Simulated SE = ", sprintf("%.3f", sd(current_means)), " cm"),
       side = 3,
-      line = 2.2,
-      cex = 0.9
+      line = 2.8,
+      cex = 1.4
     )
 
     # Theoretical right-tail probability
     mtext(
       paste0("Theoretical tail = ", round(theory_tail_prob[j] * 100, 2), "%"),
       side = 3,
-      line = 0.9,
-      cex = 1,
+      line = 0.8,
+      cex = 1.4,
       col = "darkorange3"
     )
   }
@@ -232,7 +232,7 @@ plot_q3 <- function() {
   legend(
     x = 0.5,
     y = 0.5,
-    xjust = 0.8,
+    xjust = 0.5,
     yjust = 0.5,
     legend = c(
       "Simulated sample means",
@@ -252,11 +252,10 @@ plot_q3 <- function() {
     lwd = c(0, 2, 2, 2, 0),
     pt.cex = 1.8,
     bty = "n",
-    cex = 1.15,
+    cex = 2.0,
     seg.len = 1.6,
-    x.intersp = 1.2,
-    y.intersp = 1.3,
-    text.width = 0.20
+    x.intersp = 0.8,
+    y.intersp = 1.3
   )
 }
 
