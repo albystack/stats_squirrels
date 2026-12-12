@@ -1,2 +1,0 @@
-"model","alternative","nba_n","us_reference_n","nba_mean_cm","us_mean_cm","us_individual_sd_cm","height_gap_cm","simulations","exceedances","mc_tail_fraction","mc_upper_95","theoretical_mean_sd_cm","simulated_mean_cm","simulated_sd_cm","seed"
-"Normal, fixed estimated US parameters","greater",582,2690,199.55147766323,175.065338584671,7.65115821960855,24.4861390785595,10000,0,0,0.000299528359776612,0.317150711898195,175.059957926928,0.32081378949258,27312026
