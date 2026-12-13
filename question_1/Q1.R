@@ -72,8 +72,10 @@ pval.discrete <- function(s, x, xd, vis=FALSE, mu=NULL)
 monty.bern <- function(s, n, theta=0.8, N=10000, vis=FALSE)
 {
   ## sanity checks
-  if(length(s) != 1 && s >= 0) stop("s should be a positive scalar")
-  if(length(n) != 1 && n >= s) stop("need scalar n >= s")
+  if(!is.numeric(s) || length(s) != 1 || !is.finite(s) || s < 0 || s != floor(s))
+    stop("s must be a single non-negative integer")
+  if(!is.numeric(n) || length(n) != 1 || !is.finite(n) || n < 1 || n < s || n != floor(n))
+    stop("n must be a single positive integer at least as large as s")
   
   ## Simulate N groups. S.dens stores a tally for each count from 0 to n.
   S.dens <- rep(0, n+1)
