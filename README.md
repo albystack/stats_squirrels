@@ -63,7 +63,9 @@ Using the same US height model, we simulated 10,000 samples for each sample size
 source("question_3/R/Q3_Sampling_Distribution.R")
 ```
 
-The script prints the simulated and theoretical results and saves the [sampling distributions figure](question_3/figures/q3_sampling_distributions.pdf).
+
+The script prints the simulated and theoretical results, saves the [numerical results](question_3/results/q3_results.csv), including exceedance counts and Monte Carlo standard errors, and generates the [sampling distributions figure](question_3/figures/q3_sampling_distributions.pdf). A fixed random seed (`set.seed(42)`) ensures reproducibility. No additional R packages are required.
+
 
 ### Question 4 — Comparing NBA players by country (Keller)
 
