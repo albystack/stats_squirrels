@@ -25,86 +25,70 @@ stopifnot(
   abs(mean_sd - sigma0 / sqrt(n)) < 1e-8
 )
 
-# 2. Set colours and create the output folder
-nba_col <- "#335EB5"
-us_col <- "#147D85"
-ink <- "#253247"
-
-dir.create(
-  "question_2/figures",
-  recursive = TRUE,
-  showWarnings = FALSE
-)
-
+# 2. Use the same colours for the benchmark and the observed players in both panels.
+us <- "#00756F"
+blue <- "#274FA4"
+ink <- "#182E43"
+grid_col <- "#E2E8ED"
 output_file <- "question_2/figures/q2_height_comparison.pdf"
-
-# 3. Plot at approximately the final report width so the labels stay legible.
-# Omit the creation time where supported so repeated exports are identical.
+dir.create(dirname(output_file), recursive = TRUE, showWarnings = FALSE)
 if ("timestamp" %in% names(pdf.options())) pdf.options(timestamp = FALSE)
-pdf(output_file, width = 6.4, height = 3.3, family = "Helvetica",
-    pointsize = 11, useDingbats = FALSE, bg = "white")
-par(mfrow = c(1, 2), mar = c(3.1, 3.5, 4.1, 0.65),
-    mgp = c(1.85, 0.4, 0), tcl = -0.22, las = 1, bty = "l",
-    xaxs = "i", yaxs = "i", cex.axis = 0.9, cex.lab = 1,
-    col.axis = ink, col.lab = ink, fg = ink)
+pdf(output_file, width = 6.4, height = 3.65, pointsize = 11,
+    family = "Helvetica", useDingbats = FALSE, bg = "white")
+par(mfrow = c(2, 1), mar = c(1.85, 3.6, 1.8, 0.8), las = 1,
+    mgp = c(2.6, 0.4, 0), tcl = -0.2, xaxs = "i", yaxs = "i",
+    cex.axis = 0.87, col.axis = ink, col.lab = ink, fg = ink, lend = "butt")
 
-# The keys sit above the data so they cannot obscure either density.
-panel_key <- function(title, entries, colours) {
-  mtext(title, side = 3, line = 2.65, font = 2, adj = 0, col = ink, cex = 1.08)
-  limits <- par("usr")
-  legend(limits[1], limits[4] + 2.65 * par("csi") * diff(limits[3:4]) / par("pin")[2],
-         legend = entries, pch = c(15, NA), lty = c(0, 1), lwd = c(1, 2),
-         col = colours, text.col = ink, seg.len = 1.25, x.intersp = 0.55,
-         y.intersp = 1, cex = 1, bty = "n", xpd = NA)
+panel <- function(x_range, ticks, y_ticks, title, unit) {
+  plot.new()
+  plot.window(xlim = x_range, ylim = c(0, max(y_ticks) * 1.10))
+  abline(h = y_ticks[-1], col = grid_col, lwd = 0.75)
+  axis(1, at = ticks, col = "#8191A1")
+  axis(2, at = y_ticks, lwd = 0, lwd.ticks = 0)
+  mtext("Density", side = 2, line = 2.35, las = 0, cex = 0.92, col = ink)
+  mtext(title, side = 3, line = 0.45, adj = 0, font = 2, col = ink, cex = 1.04)
+  mtext(unit, side = 3, line = 0.45, adj = 1, col = ink, cex = 0.91)
 }
 
-# 4. Individual NBA heights versus the fitted reference density.
-height_range <- range(nba$height_cm, mu0 + c(-4, 4) * sigma0)
-height_breaks <- seq(floor(height_range[1] / 5) * 5,
-                     ceiling(height_range[2] / 5) * 5, by = 5)
-h <- hist(nba$height_cm, breaks = height_breaks, plot = FALSE)
-peak <- max(h$density, dnorm(mu0, mu0, sigma0))
+# 3. Use one bin per listed inch, centred on the reported height.
+bins <- seq(min(nba$height_inches) - 0.5, max(nba$height_inches) + 0.5) * 2.54
+h <- hist(nba$height_cm, breaks = bins, plot = FALSE)
+panel(c(143, 231), seq(150, 230, 10), seq(0, 0.06, 0.02),
+      "(a) Individual heights", "Height (cm)")
+x <- seq(143, 231, length.out = 600)
+y <- dnorm(x, mu0, sigma0)
+polygon(c(x, rev(x)), c(y, rep(0, length(x))), col = "#C2E7E1", border = NA)
+rect(head(bins, -1), 0, tail(bins, -1), h$density,
+     col = adjustcolor("#628DDB", 0.66), border = "white", lwd = 0.5)
+lines(x, y, col = us, lwd = 2)
+segments(c(mu0, observed_mean), 0, c(mu0, observed_mean), 0.061,
+         col = c(us, blue), lty = 2, lwd = 1.6)
+text(145, 0.050, sprintf("US model\n%.2f cm", mu0), adj = 0, col = us, font = 2)
+text(230, 0.050, sprintf("NBA players\n%.2f cm", observed_mean), adj = 1,
+     col = blue, font = 2)
 
-plot(h, freq = FALSE, col = adjustcolor(nba_col, alpha.f = 0.3),
-     border = nba_col, ylim = c(0, peak * 1.19), main = "",
-     xlab = "Height (cm)", ylab = "Density", xaxt = "n")
-axis(1, at = seq(140, 220, 20))
-curve(dnorm(x, mu0, sigma0), add = TRUE, col = us_col, lwd = 2)
-segments(c(mu0, observed_mean), 0, c(mu0, observed_mean), peak * 1.1,
-         col = c(us_col, nba_col), lty = 2, lwd = 1.6)
-panel_key("(a) Individual heights",
-          c(sprintf("NBA players (%.2f cm)", observed_mean),
-            sprintf("US model (%.2f cm)", mu0)), c(nba_col, us_col))
+# 4. Show the null distribution and observed mean on a single linear scale.
+panel(c(171.5, 202), seq(175, 200, 5), seq(0, 1.2, 0.4),
+      sprintf("(b) Sample means (n = %d)", n), "Mean height (cm)")
+h0 <- hist(simulated_means, breaks = 30, plot = FALSE)
+rect(head(h0$breaks, -1), 0, tail(h0$breaks, -1), h0$density,
+     col = "#81CDC3", border = NA)
+curve(dnorm(x, mu0, mean_sd), add = TRUE, n = 1501, col = us, lwd = 1.35)
+segments(observed_mean, 0, observed_mean, 1.22, col = blue, lwd = 2, lty = 2)
+text(mu0 + 1.05, 1.065, sprintf("US mean  %.2f cm", mu0), col = us, adj = 0, font = 2)
+text(observed_mean - 0.5, 1.065, sprintf("NBA mean  %.2f cm", observed_mean),
+     col = blue, adj = 1, font = 2)
+segments(mu0, 0, mu0, 1.24, col = us, lwd = 1.1, lty = 2)
 
-# 5. Zoom in on the simulated means and overlay their exact null density.
-h_mean <- hist(simulated_means, breaks = 35, plot = FALSE)
-peak_mean <- max(h_mean$density, dnorm(mu0, mu0, mean_sd))
-zoom <- range(h_mean$breaks, mu0 + c(-4.5, 4.5) * mean_sd)
-plot(h_mean, freq = FALSE, col = adjustcolor(us_col, alpha.f = 0.5),
-     border = "white", xlim = zoom, ylim = c(0, peak_mean * 1.56),
-     main = "", xlab = "Sample mean (cm)", ylab = "Density", xaxt = "n", yaxt = "n")
-axis(2, at = seq(0, 1.2, 0.4))
-axis(1, at = pretty(zoom, n = 3))
-curve(dnorm(x, mu0, mean_sd), add = TRUE, col = ink, lwd = 2)
-segments(mu0, 0, mu0, peak_mean * 1.06, col = us_col, lty = 2, lwd = 1.6)
-panel_key(sprintf("(b) Sample means (n = %d)", n),
-          c("Simulated means", "Normal prediction"), c(us_col, ink))
-
-# The inset has its own linear scale. Its shaded span is the zoomed x-axis.
-full <- range(zoom, observed_mean)
-inset_x <- function(value) {
-  zoom[1] + diff(zoom) * (0.04 + 0.92 * (value - full[1]) / diff(full))
-}
-y <- peak_mean * 1.21
-segments(inset_x(full[1]), y, inset_x(full[2]), y, col = ink, lwd = 1.2)
-rect(inset_x(zoom[1]), y * 0.955, inset_x(zoom[2]), y * 1.045,
-     col = "#B1D9DA", border = NA)
-points(inset_x(c(mu0, observed_mean)), rep(y, 2), pch = 16,
-       col = c(us_col, nba_col), cex = 0.9)
-text(inset_x(full[1]), y * 1.15, sprintf("US %.2f", mu0),
-     adj = 0, col = us_col, cex = 0.95, font = 2)
-text(inset_x(full[2]), y * 1.15, sprintf("NBA %.2f cm", observed_mean),
-     adj = 1, col = nba_col, cex = 0.95, font = 2)
-
-dev.off()
-cat("Figure saved to:", output_file, "\n")
+# Use the unrounded values for the length and label of the gap.
+mid <- (mu0 + observed_mean) / 2
+gap <- sprintf("%.2f cm", observed_mean - mu0)
+pad <- strwidth(gap, font = 2, cex = 1.07) / 2 + 0.5
+arrows(c(mid - pad, mid + pad), 0.62, c(mu0, observed_mean), 0.62,
+       length = 0.065, angle = 30, lwd = 1.2, col = ink)
+text(mid, 0.62, gap, font = 2, col = ink, cex = 1.07)
+text(mid, 0.215, sprintf("%d of %s simulated means reached the NBA mean",
+     results$exceedances, format(length(simulated_means), big.mark = ",")),
+     cex = 0.96, col = ink)
+invisible(dev.off())
+cat("Figure saved to", output_file, "\n")
