@@ -48,11 +48,11 @@ We tested whether mean height differed between the 440 players labelled USA and 
 source("question_4/Q4.r")
 ```
 
-The script prints the observed difference in inches and the Monte Carlo p-value, then displays the histogram in the Plots pane.
+The script prints the observed difference in inches, the Monte Carlo p-value estimate and its 95% upper confidence bound. It saves [Figure 4](question_4/figures/fig4_nba_height_difference.pdf) and also displays it in RStudio.
 
 ## Optional — Rebuild the height data
 
-Questions 2 and 3 use the prepared files in [data/processed](data/processed/). To recreate them from [data/raw](data/raw/), install `jsonlite` and `foreign` if needed, then run the following before the analyses.
+Questions 2, 3 and 4 use the prepared files in [data/processed](data/processed/). To recreate them from [data/raw](data/raw/), install `jsonlite` and `foreign` if needed, then run the following before the analyses.
 
 ```r
 source("question_2/R/02_prepare_nba.R")
