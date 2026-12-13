@@ -26,9 +26,12 @@ We compared the mean height of 582 NBA players from the 2025–26 regular season
 source("question_2/R/05_simulate_q2.R")
 source("question_2/R/06_plot_q2.R")
 source("question_2/R/07_analytical_check.R")
+source("question_2/R/08_sensitivity.R")
 ```
 
-These scripts save the [simulation results](question_2/results/) and [height comparison figure](question_2/figures/q2_height_comparison.pdf), then check the result using a one-sided z-test. If installed, `BSDA` provides an additional check.
+Run the scripts in order to save the [simulation results](question_2/results/) and [Figure 2](question_2/figures/q2_height_comparison.pdf), then check the result with a one-sided z-test. If installed, `BSDA` provides an additional check.
+
+The final script saves the [sensitivity results](question_2/results/q2_sensitivity.csv). It repeats the comparison for ages 20–39 in both groups, then further restricts the NBA players to those labelled USA.
 
 ### Question 3 — Sampling distributions (Mehdi)
 
@@ -42,13 +45,13 @@ The script prints the simulated and theoretical results and saves the [sampling 
 
 ### Question 4 — Comparing NBA players by country (Keller)
 
-We tested whether mean height differed between the 440 players labelled USA and the 142 players with other country labels. We simulated 100,000 differences in sample means under the assumption of equal population means.
+Using the [NBA data](data/processed/nba_player_heights.csv) from Question 2, we compared 440 players labelled USA with 142 players with other country labels. We simulated 100,000 differences in sample means under the assumption of equal population means, allowing the group variances to differ.
 
 ```r
 source("question_4/Q4.r")
 ```
 
-The script prints the observed difference in inches, the Monte Carlo p-value estimate and its 95% upper confidence bound. It saves [Figure 4](question_4/figures/fig4_nba_height_difference.pdf) and also displays it in RStudio.
+You can run this script independently of Question 2. It prints the observed difference (USA minus international, −2.412 inches), the estimated two-sided p-value and its 95% upper confidence bound. It saves [Figure 4](question_4/figures/fig4_nba_height_difference.pdf) and displays it in RStudio.
 
 ## Optional — Rebuild the height data
 
