@@ -2,7 +2,7 @@
 # Monte Carlo sampling under a normal null model
 # Author: Mehdi
 
-# 1. Load the reference datas
+# 1. Load the reference data
 us_heights <- read.csv("data/processed/us_male_heights.csv")
 
 # Extract heights and sampling probabilities
@@ -25,6 +25,18 @@ validate_reference_data <- function(heights, probs) {
 }
 
 validate_reference_data(heights, probs)
+
+# Check consistency with NHANES examination weights
+weights <- us_heights$exam_weight
+
+stopifnot(
+  is.numeric(weights),
+  length(weights) == length(probs),
+  all(is.finite(weights)),
+  all(weights > 0),
+  isTRUE(all.equal(probs, weights / sum(weights),
+                   tolerance = 1e-8))
+)
 
 # 2. Calculate weighted reference statistics
 reference_mean <- sum(probs * heights)
@@ -84,7 +96,24 @@ results_table <- data.frame(
   Theoretical_Tail_Prob = round(theory_tail_prob, 4)
 )
 
+# Additional Monte Carlo diagnostics
+results_table$Exceedance_Count <-
+  colSums(simulated_means >= threshold)
+
+results_table$Monte_Carlo_SE <-
+  round(sqrt(theory_tail_prob * (1 - theory_tail_prob) / N), 6)
+
 print(results_table, row.names = FALSE)
+
+# Export numerical results
+dir.create("question_3/results", recursive = TRUE,
+           showWarnings = FALSE)
+
+write.csv(
+  results_table,
+  "question_3/results/q3_results.csv",
+  row.names = FALSE
+)
 
 # 5. Plot the sampling distributions
 plot_q3 <- function() {
@@ -148,11 +177,12 @@ plot_q3 <- function() {
 
   # Settings for the three histograms
   par(
-    mar = c(4.3, 4.2, 6.6, 0.8),
-    mgp = c(2.3, 0.7, 0),
-    cex.axis = 1.2,
+    mar = c(4.3, 4.8, 6.6, 0.8),
+    mgp = c(3.0, 0.7, 0),
+    cex.axis = 1.4,
     cex.lab = 1.6,
-    font.lab = 2
+    font.lab = 2,
+    las = 1
   )
 
   for (j in seq_along(sample_sizes)) {
@@ -169,7 +199,7 @@ plot_q3 <- function() {
       ylim = c(0, y_max),
       probability = TRUE,
       col = "steelblue3",
-      border = "white",
+      border = NA,
       main = "",
       xlab = "Sample Mean (cm)",
       ylab = "Density"
@@ -179,7 +209,7 @@ plot_q3 <- function() {
     polygon(
       x = c(threshold, tail_x, max(breaks_seq)),
       y = c(0, tail_y, 0),
-      col = adjustcolor("orange", alpha.f = 0.5),
+      col = adjustcolor("orange", alpha.f = 0.7),
       border = NA
     )
 
@@ -220,7 +250,7 @@ plot_q3 <- function() {
       side = 3,
       line = 0.8,
       cex = 1.4,
-      col = "darkorange3"
+      col = "darkorange4"
     )
   }
 
@@ -247,7 +277,7 @@ plot_q3 <- function() {
     lty = c(0, 1, 1, 2, 0),
     col = c(
       "steelblue3", "black", "red", "darkorange3",
-      adjustcolor("orange", alpha.f = 0.5)
+      adjustcolor("orange", alpha.f = 0.7)
     ),
     lwd = c(0, 2, 2, 2, 0),
     pt.cex = 1.8,
@@ -259,8 +289,6 @@ plot_q3 <- function() {
   )
 }
 
-# Display the plots
-plot_q3()
 
 # 6. Export the figure as a vector PDF
 dir.create("question_3/figures", recursive = TRUE, showWarnings = FALSE)
@@ -274,3 +302,8 @@ pdf(
 
 plot_q3()
 dev.off()
+
+# Display the plots in interactive sessions
+if (interactive()) {
+  plot_q3()
+}

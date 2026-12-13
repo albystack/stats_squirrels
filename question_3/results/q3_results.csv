@@ -1,0 +1,4 @@
+"n","Simulated_Mean","Reference_Mean","Simulated_SE","Theoretical_SE","SE_Difference_Percent","Simulated_Tail_Prob","Theoretical_Tail_Prob","Exceedance_Count","Monte_Carlo_SE"
+5,175.044,175.065,3.421,3.422,-0.01,0.2791,0.2794,2791,0.004487
+20,175.059,175.065,1.722,1.711,0.66,0.1205,0.1212,1205,0.003264
+80,175.074,175.065,0.86,0.855,0.48,0.0119,0.0097,119,0.00098
