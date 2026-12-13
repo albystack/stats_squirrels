@@ -20,7 +20,7 @@ source("question_1/Q1.R", chdir = TRUE)
 
 The script performs a two-sided Monte Carlo test using probability-mass ordering and compares the simulated p-value with the exact binomial test. A fixed random seed (`set.seed(1)`) ensures reproducibility.
 
-The script generates and saves [Figure 1](question_1/Q1_Cat_ownership.pdf), highlighting both tails of the simulated null distribution. It uses Cairo graphics when available and falls back to standard R PDF graphics otherwise.
+The script generates and saves [Figure 1](question_1/Q1_Cat_ownership.pdf), highlighting both tails of the simulated null distribution.
 
 #### Sensitivity analysis
 
