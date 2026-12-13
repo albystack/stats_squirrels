@@ -2,7 +2,7 @@
 # Monte Carlo sampling under a normal null model
 # Author: Mehdi
 
-# 1. Load the reference datas
+# 1. Load the reference data
 us_heights <- read.csv("data/processed/us_male_heights.csv")
 
 # Extract heights and sampling probabilities
@@ -85,6 +85,10 @@ results_table <- data.frame(
 )
 
 print(results_table, row.names = FALSE)
+dir.create("question_3/results", recursive = TRUE, showWarnings = FALSE)
+write.csv(data.frame(results_table, Exceedances = colSums(simulated_means >= threshold),
+                     MC_SE = sqrt(theory_tail_prob * (1 - theory_tail_prob) / N)),
+          "question_3/results/q3_summary.csv", row.names = FALSE)
 
 # 5. Plot the sampling distributions
 plot_q3 <- function() {
@@ -169,7 +173,7 @@ plot_q3 <- function() {
       ylim = c(0, y_max),
       probability = TRUE,
       col = "steelblue3",
-      border = "white",
+      border = NA,
       main = "",
       xlab = "Sample Mean (cm)",
       ylab = "Density"
@@ -259,15 +263,15 @@ plot_q3 <- function() {
   )
 }
 
-# Display the plots
-plot_q3()
+# Avoid opening an extra PDF device in batch runs.
+if (interactive()) plot_q3()
 
 # 6. Export the figure as a vector PDF
 dir.create("question_3/figures", recursive = TRUE, showWarnings = FALSE)
 
 pdf(
   "question_3/figures/q3_sampling_distributions.pdf",
-  width = 12,
+  bg = "white", width = 12,
   height = 6,
   useDingbats = FALSE
 )
