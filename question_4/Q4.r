@@ -1,10 +1,10 @@
-# Run from the repository root. Use the same listed heights as Question 2.
+# Run from the repository root. Use the heights already converted to centimetres in Question 2.
 nba <- read.csv("data/processed/nba_player_heights.csv")
 stopifnot(!anyNA(nba$country), all(nzchar(nba$country)),
-          all(is.finite(nba$height_inches)))
+          all(is.finite(nba$height_cm)))
 
-y <- nba$height_inches[nba$country == "USA"]
-x <- nba$height_inches[nba$country != "USA"]
+y <- nba$height_cm[nba$country == "USA"]
+x <- nba$height_cm[nba$country != "USA"]
 
 ny <- length(y);  nx <- length(x)
 cat("USA:", ny, " International:", nx, "\n")
@@ -12,13 +12,16 @@ cat("USA:", ny, " International:", nx, "\n")
 ybar <- mean(y);  xbar <- mean(x)
 s2y  <- var(y);   s2x  <- var(x)
 
-muhat.d <- ybar - xbar                                           # observed difference
-cat("Observed difference (inches):", round(muhat.d, 3), "\n")
+cat(sprintf("USA: mean %.2f cm, SD %.2f cm\n", ybar, sqrt(s2y)))
+cat(sprintf("International: mean %.2f cm, SD %.2f cm\n", xbar, sqrt(s2x)))
+
+muhat.d <- ybar - xbar  # USA minus international
+cat("Observed difference (cm):", round(muhat.d, 3), "\n")
 
 # Simulate under equal means, allowing different group variances.
 set.seed(67)
 N  <- 100000
-mu <- 79                                   # The common mean cancels in the difference.
+mu <- 200.66  # Common mean in cm. It cancels in the difference.
 
 sigma2ys <- (ny - 1)*s2y / rchisq(N, ny - 1)    # USA var
 sigma2xs <- (nx - 1)*s2x / rchisq(N, nx - 1)    # INT var
@@ -41,11 +44,11 @@ lim <- ceiling(max(abs(c(muhat.d, range(Muhat.ds)))))
 plot_q4 <- function() {
   plot(h, main = "", col = "grey85", border = "white",
        xlim = c(-lim, lim), ylim = c(0, max(h$counts) * 1.25),
-       xlab = "Simulated difference in means (USA minus International, inches)",
-       xaxt = "n")
+       xlab = "Difference in mean height (USA minus international, cm)",
+       xaxt = "n", las = 1)
   axis(1, at = seq(-lim, lim, by = 1))
   abline(v = c(muhat.d, -muhat.d), lty = 1:2, col = 2, lwd = 2)
-  legend("top", c(paste0("observed (", round(muhat.d, 2), ")"), "reflection"),
+  legend("top", c(paste0("observed (", round(muhat.d, 2), " cm)"), "reflection"),
          col = 2, lty = 1:2, lwd = 2, bty = "n", horiz = TRUE)
 }
 
@@ -53,7 +56,7 @@ dir.create("question_4/figures", showWarnings = FALSE)
 pdf("question_4/figures/fig4_nba_height_difference.pdf",
     width = 7.2, height = 3.9, pointsize = 12, bg = "white")
 tryCatch({
-  par(mar = c(4.1, 4.5, 0.6, 0.8))
+  par(mar = c(4.3, 5.2, 0.6, 0.8), mgp = c(3.1, 0.8, 0))
   plot_q4()
 }, finally = dev.off())
 

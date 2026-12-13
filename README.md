@@ -24,21 +24,13 @@ The script generates and saves [Figure 1](question_1/Q1_Cat_ownership.pdf), high
 
 #### Sensitivity analysis
 
-To reproduce the sensitivity analysis reported in Section 2, change the benchmark parameter near the bottom of `Q1.R`:
-
-```r
-theta <- 0.27  # UK household ownership benchmark
-```
-
-Set `theta` to `0.26` or `0.28` and rerun the script. The expected exact two-sided binomial p-values are:
+The script automatically prints the exact two-sided binomial p-values for all three benchmarks. Figure 1 uses the 27% benchmark.
 
 | Benchmark | Exact p-value |
 |-----------|---------------|
 | 26%       | 0.04972       |
 | 27%       | 0.05749       |
 | 28%       | 0.09310       |
-
-After completing the sensitivity analysis, restore `theta <- 0.27` and rerun the script to regenerate the original Figure 1.
 
 ### Question 2 — NBA player heights (Alberto)
 
@@ -63,11 +55,9 @@ Using the same US height model, we simulated 10,000 samples for each sample size
 source("question_3/R/Q3_Sampling_Distribution.R")
 ```
 
-
 The script prints the simulated and theoretical results, saves the [numerical results](question_3/results/q3_results.csv), including exceedance counts and Monte Carlo standard errors, and generates the [sampling distributions figure](question_3/figures/q3_sampling_distributions.pdf). A fixed random seed (`set.seed(42)`) ensures reproducibility. No additional R packages are required.
 
-
-### Question 4 — Comparing NBA players by country (Keller)
+### Question 4 — Comparing NBA players by country label (Keller)
 
 Using the [NBA data](data/processed/nba_player_heights.csv) from Question 2, we compared 440 players labelled USA with 142 players with other country labels. We simulated 100,000 differences in sample means under the assumption of equal population means, allowing the group variances to differ.
 
@@ -75,7 +65,7 @@ Using the [NBA data](data/processed/nba_player_heights.csv) from Question 2, we 
 source("question_4/Q4.r")
 ```
 
-You can run this script independently of Question 2. It prints the observed difference (USA minus international, −2.412 inches), the estimated two-sided p-value and its 95% upper confidence bound. It saves [Figure 4](question_4/figures/fig4_nba_height_difference.pdf) and displays it in RStudio.
+You can run this script independently of Question 2. It prints each group’s mean and standard deviation in centimetres, the observed difference (USA minus international, −6.127 cm), the estimated two-sided p-value and its 95% upper confidence bound. It saves [Figure 4](question_4/figures/fig4_nba_height_difference.pdf) and displays it in RStudio.
 
 ## Optional — Rebuild the height data
 

@@ -1,41 +1,28 @@
 pval.discrete <- function(s, x, xd, vis=FALSE, mu=NULL, mass=xd)
 {
-  ## some checks
-  lx <- length(x)
-  if(lx != length(xd)) stop("x, xd length mismatch")
-  if(any(xd < 0)) stop("density must be positive")
-  if(any(diff(x) <= 0)) stop("x must be increasing")
-  
-  ## Normalize the tallies to proportions. eps allows for numerical ties in the null masses.
-  eps <- 1e-7 * mass[x == s]
-  xd <- xd/sum(xd)
-  
-  ## calculate mode using "lower reflected density" rule
-  mode <- x[which.max(mass)]
-  if(s <= mode) {                  ## stat is in left tail
-    il <- x <= s                   ## indices of left tail
-    ps <- sum(xd[il])              ## left tail pval
-    d <- max(mass[il]) + eps         ## max dens for right tail
-    ri <- min(which(x >= mode & mass <= d))
-    r <- x[ri]                     ## reflected stat value
-    pr <- sum(xd[!il & x >= r])    ## avoid counting the mode twice
-  } else {                         ## stat is in the right tail
-    ir <- x >= s                   ## indices of right tail
-    ps <- sum(xd[ir])              ## pval in right tail
-    d <- max(mass[ir]) + eps         ## max dens for left tail
-    ri <- max(which(x <= mode & mass <= d))
-    r <- x[ri]                     ## reflected stat value
-    pr <- sum(xd[1:ri])            ## left tail pval
-  }
-  
-  ## pval from both tails
-  p <- ps + pr
-  
-  ## Draw the histogram directly from the same proportions used for the p-value.
+  if(length(x) != length(xd) || length(x) != length(mass))
+    stop("x, xd and mass must have the same length")
+  if(any(!is.finite(xd)) || any(xd < 0) || sum(xd) <= 0)
+    stop("tallies must be non-negative with a positive total")
+  if(any(!is.finite(mass)) || any(mass < 0) || sum(mass) <= 0)
+    stop("null masses must be non-negative with a positive total")
+  if(any(diff(x) <= 0) || length(s) != 1 || !s %in% x)
+    stop("x must be increasing and contain the observed count")
+
+  ## Use the null masses to fix the tails, including numerical ties.
+  ## The simulation estimates the probability of this same set of counts.
+  in_tail <- mass <= mass[x == s] * (1 + 1e-7)
+  p <- sum(xd[in_tail]) / sum(xd)
+  xd <- xd / sum(xd)
+
   if(vis) {
+    ## A very extreme observation may have no opposite-tail cutoff.
+    mode <- x[which.max(mass)]
+    opposite <- if(s < mode) x[in_tail & x > mode] else x[in_tail & x < mode]
+    if(all(in_tail)) opposite <- numeric(0)
+    r <- if(length(opposite)) opposite[which.min(abs(opposite - mode))] else numeric(0)
     ran <- range(c(s, r, mu, x[xd > 0]))
     visible <- x >= ran[1] & x <= ran[2]
-    in_tail <- x <= min(s, r) | x >= max(s, r)
     bar_cols <- ifelse(in_tail, "#245C94", "#BAC9D9")
     probability_ticks <- pretty(c(0, xd))
 
@@ -48,16 +35,18 @@ pval.discrete <- function(s, x, xd, vis=FALSE, mu=NULL, mass=xd)
     axis(2, at=probability_ticks, labels=100 * probability_ticks,
          las=1, cex.axis=0.90, tck=-0.022)
 
-    abline(v=c(s, r), lty=1:2, col="#A23E1B", lwd=1.4)
+    abline(v=c(s, r), lty=seq_along(c(s, r)), col="#A23E1B", lwd=1.4)
     if(!is.null(mu)) abline(v=mu, lty=3, col="#334155", lwd=1.4)
     # Recalculate legend spacing when the plot is resized or copied to a PDF.
     recordGraphics(
       legend("topright",
-             legend=c(sprintf("Both tails (p = %.5f)", p), "Central region",
-                      sprintf("Observed count (%d)", s), sprintf("Opposite cutoff (%d)", r),
+             legend=c(sprintf(if(length(r)) "Both tails (p = %.5f)" else "Extreme outcomes (p = %.5f)", p),
+                      "Central region",
+                      sprintf("Observed count (%d)", s),
+                      if(length(r)) sprintf("Opposite cutoff (%d)", r),
                       if(!is.null(mu)) sprintf("Null mean (%.2f)", mu)),
-             col=c("#245C94", "#BAC9D9", "#A23E1B", "#A23E1B", "#334155"),
-             pch=c(15, 15, NA, NA, NA), lty=c(NA, NA, 1, 2, 3),
+             col=c("#245C94", "#BAC9D9", "#A23E1B", if(length(r)) "#A23E1B", "#334155"),
+             pch=c(15, 15, NA, NA, NA), lty=c(NA, NA, 1, if(length(r)) 2, 3),
              lwd=1.4, bty="n", cex=0.92, seg.len=1.5, x.intersp=0.7, y.intersp=1.05),
       list(s=s, r=r, mu=mu, p=p), asNamespace("graphics")
     )
@@ -72,9 +61,15 @@ pval.discrete <- function(s, x, xd, vis=FALSE, mu=NULL, mass=xd)
 monty.bern <- function(s, n, theta=0.8, N=1000000, vis=FALSE)
 {
   ## sanity checks
-  if(length(s) != 1 && s >= 0) stop("s should be a positive scalar")
-  if(length(n) != 1 && n >= s) stop("need scalar n >= s")
-  
+  if(!is.numeric(s) || length(s) != 1 || !is.finite(s) || s < 0 || s != floor(s))
+    stop("s must be a single non-negative integer")
+  if(!is.numeric(n) || length(n) != 1 || !is.finite(n) || n < 1 || n < s || n != floor(n))
+    stop("n must be a single positive integer at least as large as s")
+  if(!is.numeric(theta) || length(theta) != 1 || !is.finite(theta) || theta < 0 || theta > 1)
+    stop("theta must be a probability between 0 and 1")
+  if(!is.numeric(N) || length(N) != 1 || !is.finite(N) || N < 1 || N != floor(N))
+    stop("N must be a single positive integer")
+
   ## Simulate N groups. S.dens stores a tally for each count from 0 to n.
   S.dens <- rep(0, n+1)
   for(i in 1:N) {                         ## each MC trial
@@ -104,7 +99,7 @@ fig_w <- 6.2
 fig_h <- 2.60
 fig_pt <- 11.5
 
-# Use Cairo when available, otherwise fall back to standard R PDF graphics.
+# Use the standard R PDF device for consistent export without Cairo.
 pdf_device <- grDevices::pdf
 
 # Display the histogram in RStudio and save a separate copy for this simulation.
