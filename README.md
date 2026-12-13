@@ -10,13 +10,35 @@ Open `project-github.Rproj` in RStudio and run the commands below in the R conso
 
 ### Question 1 — Cat ownership (Han)
 
-We simulated one million groups of 22 people to test whether the 10 cat owners among the department's statisticians were unusual under a UK household ownership rate of 27%.
+We simulated 1,000,000 groups of 22 people to investigate whether the observed 10 cat owners among the department's statisticians were unusual under a UK household cat-ownership benchmark of 27%.
+
+Run the following command from the repository root:
 
 ```r
 source("question_1/Q1.R", chdir = TRUE)
 ```
 
-The script prints the simulated and exact binomial p-values. Saving the plot requires Cairo graphics support. The [cat ownership figure](question_1/Q1_Cat_ownership.pdf) is also included.
+The script performs a two-sided Monte Carlo test using probability-mass ordering and compares the simulated p-value with the exact binomial test. A fixed random seed (`set.seed(1)`) ensures reproducibility.
+
+The script generates and saves [Figure 1](question_1/Q1_Cat_ownership.pdf), highlighting both tails of the simulated null distribution. It uses Cairo graphics when available and falls back to standard R PDF graphics otherwise.
+
+#### Sensitivity analysis
+
+To reproduce the sensitivity analysis reported in Section 2, change the benchmark parameter near the bottom of `Q1.R`:
+
+```r
+theta <- 0.27  # UK household ownership benchmark
+```
+
+Set `theta` to `0.26` or `0.28` and rerun the script. The expected exact two-sided binomial p-values are:
+
+| Benchmark | Exact p-value |
+|-----------|---------------|
+| 26%       | 0.04972       |
+| 27%       | 0.05749       |
+| 28%       | 0.09310       |
+
+After completing the sensitivity analysis, restore `theta <- 0.27` and rerun the script to regenerate the original Figure 1.
 
 ### Question 2 — NBA player heights (Alberto)
 
